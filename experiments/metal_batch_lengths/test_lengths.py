@@ -60,3 +60,36 @@ def test_repeated_history_validation():
             check_rows(bad, 2, cells)
     with pytest.raises(ValueError):
         check_rows(rows[:-1], 2, cells)
+
+
+def test_paired_difference_before_aggregation():
+    from length_report import mixed
+
+    # On even blocks the mixture matches the long batch, on odd the mean.
+    def duration(block, live, swing):
+        pos = live + (512 if swing and block % 2 == 0 else 0)
+        return [1000 * (pos + block * 100)] * STEPS
+
+    rows = [
+        dict(block=k, batch=b, live=t, swing=s, ns=duration(k, t, s))
+        for k in range(BLOCKS)
+        for b, v in sequence("hold", k).items()
+        for t, s in v
+    ]
+    report = list(mixed(list(reversed(rows))))
+    assert len(report) == 12
+    assert all(x[3:] == (256.0, 256.0, 0, 512, -512, 6) for x in report)
+    with pytest.raises(AssertionError):
+        list(mixed([*rows, rows[0]]))
+
+
+def test_corpus_regenerated_from_uniform_windows(tmp_path):
+    import yaml
+    from length_plan import HERE
+    from length_replay import heldout
+
+    published = yaml.safe_load((HERE / "heldout.yaml").read_text())
+    revision = published["points"][0]["source"]["url"].split("/tree/")[1].split("/")[0]
+    new = tmp_path / "heldout.yaml"
+    heldout(new, revision)
+    assert yaml.safe_load(new.read_text()) == published

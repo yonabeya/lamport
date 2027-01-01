@@ -20,6 +20,11 @@ uv run --no-sync python "$e/length_replay.py" kit "$out"
 uv run --no-sync lamport calibrate fit "$out/measurements.yaml" -o "$out/$m.calib.yaml"
 uv run --no-sync python "$e/length_replay.py" freeze "$out"
 uv run --no-sync python -m pytest -q "$e"
+rev=de4a684d1f24b73cd6fafbf26d98c7151c18b44c
+uv run --no-sync python "$e/length_replay.py" heldout "$out/heldout.yaml" "$rev"
+diff "$e/heldout.yaml" "$out/heldout.yaml"
+uv run --no-sync python experiments/hackathon/score.py calibration "$out/$m.calib.yaml" "$out/heldout.yaml"
+uv run --no-sync python "$e/length_report.py"
 ```
 
 The kit reads only the device and fit directories. Freezing uses shapes
