@@ -1,0 +1,24 @@
+schema: calib-v1
+machine: m5-ultra-80-fp16
+data_sha256: 9fb83ab7566e526b107944fb803fa1959a3c18ff2209e2df9341559f33ad2d0a
+environment: llama.cpp v1.3.0 f1abd29, Metal, macOS 27.3 (26C62), M5 Ultra, 80 GPU cores
+tier_read_bytes_per_s:
+  unified:
+    value: 786600903829.9447
+    lo: 758875357074.1996
+    hi: 814326450585.6898
+    "n": 99
+efficiency: {}
+overhead_layer_s: null
+c0_s:
+  value: 0.0025398610211377903
+  lo: 0.0010425572718785392
+  hi: 0.0040371647703970415
+  "n": 12
+c1_s:
+  value: 0.00024538843469429074
+  lo: 0.0001087039282098989
+  hi: 0.0003820729411786826
+  "n": 12
+alpha_s: {}
+beta_bytes_per_s: {}

@@ -1,0 +1,56 @@
+schema: machine-v1
+name: m5-ultra-80-fp16
+description: Apple M5 Ultra, 80 GPU cores, 96 GiB unified. Resident Metal/MPS FP16.
+cost_kind: layerwise
+device_count: 1
+device:
+  paths:
+  - id: soc
+    read_bytes_per_s: 811801428872
+    source:
+      ref: experiments/metal_batch_lengths/device/run-*.json. Metal read-320. Logical
+        input bytes per GPU second.
+      confidence: measured
+  tiers:
+  - name: unified
+    kind: lpddr
+    path: soc
+    capacity_bytes: 83494174720
+    kv_formats:
+    - fp16
+    uses:
+    - weights
+    - kv
+    - scratch
+    source:
+      ref: experiments/metal_batch_lengths/device/run-*.json. Minimum recommendedMaxWorkingSetSize
+        on one shared GPU.
+      confidence: measured
+  compute:
+    peak_flops_per_s:
+      fp16: 105641659189296.0
+    efficiency:
+      decode: 0.177574
+      prefill: 0.887128
+      attention: 0.034536
+    source:
+      ref: experiments/metal_batch_lengths/device/run-*.json. experiments/m5_pro/replay.py
+        fit on fresh MPS FP16 operations. Best measured dense rate. Group work per
+        GPU second divided by that rate.
+      confidence: measured
+topology:
+- level: package
+  devices: 1
+  bytes_per_s: 0
+  hop_ns: 0
+  source:
+    ref: experiments/metal_batch_lengths/device/run-*.json. One visible GPU. No inter-device
+      communication.
+    confidence: measured
+capabilities:
+  hal_level: 0
+  decode_from_host: false
+source:
+  ref: experiments/metal_batch_lengths/device/run-*.json. Metal GPU identity and system_profiler
+    core count. See length_profile.py.
+  confidence: measured
